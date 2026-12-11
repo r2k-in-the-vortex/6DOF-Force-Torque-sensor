@@ -72,7 +72,7 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 # ---------------------------------------------------------------------------
-# Defaults (match the Al6061-T6 frame in this repository)
+# Defaults (match the C45 / 45# steel frame in this repository)
 # ---------------------------------------------------------------------------
 
 DEFAULT_HOST = "127.0.0.1"
@@ -84,9 +84,9 @@ DEFAULT_GAUGES = SCRIPT_DIR / "gauges.json"
 DEFAULT_OUTPUT = SCRIPT_DIR / "strain_results.json"
 
 DEFAULT_STEPS = ["Fx", "Fy", "Fz", "Mx", "My", "Mz"]
-DEFAULT_MATERIAL_NAME = "Al6061-T6"
-DEFAULT_YOUNG_MPA = 68947.57293168361  # 68.94757293168361 GPa
-DEFAULT_POISSON = 0.33
+DEFAULT_MATERIAL_NAME = "C45"
+DEFAULT_YOUNG_MPA = 210000.0  # 210 GPa
+DEFAULT_POISSON = 0.30
 
 EXPECTED_STRESS_ORDER = ["xx", "yy", "zz", "xy", "xz", "yz"]
 STRESS_ORDER_CANDIDATES = [
@@ -777,7 +777,7 @@ def _resolve_material(
             return project_material, warnings
 
     warnings.append(
-        "using the built-in Al6061-T6 material constants "
+        "using the built-in C45 steel material constants "
         f"(E={DEFAULT_YOUNG_MPA:.6f} MPa, nu={DEFAULT_POISSON}); "
         "use --young-mpa/--poisson to override"
     )

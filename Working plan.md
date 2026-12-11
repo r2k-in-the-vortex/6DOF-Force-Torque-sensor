@@ -59,7 +59,7 @@ Defaults:
 - gauges: `gauges.json`
 - output: `strain_results.json`
 - steps: discovered from the live session (`Fx`, `Fy`, `Fz`, `Mx`, `My`, `Mz`)
-- material: read from the `.fieldcraft` project file (`Al6061-T6`, E = 68.95 GPa, ν = 0.33)
+- material: read from the `.fieldcraft` project file (`C45` / 45# steel, E = 210 GPa, ν = 0.30)
 
 Useful options:
 
@@ -67,7 +67,7 @@ Useful options:
 python extract_strain.py --steps Fx,Fy,Fz,Mx,My,Mz
 python extract_strain.py --output results\strain_results.json
 python extract_strain.py --material-from-deck
-python extract_strain.py --young-mpa 68947.5729 --poisson 0.33
+python extract_strain.py --young-mpa 210000 --poisson 0.30
 ```
 
 `--material-from-deck` asks the live session to write a temporary Abaqus deck
@@ -143,9 +143,9 @@ At 250 N / 18 N·m the peak gauge strains are roughly:
 
 | Fx | Fy | Fz | Mx | My | Mz |
 |---:|---:|---:|---:|---:|---:|
-| 142 µε | 170 µε | 270 µε | 1214 µε | 1279 µε | 1557 µε |
+| 46.7 µε | 55.6 µε | 90.5 µε | 402.6 µε | 427.3 µε | 514.3 µε |
 
-The moment channels produce about 5.8× the strain of the force channels at
+The moment channels produce about 5.7× the strain of the force channels at
 rated load. Another way to see the balance is the equivalent moment arm: the
 peak force and moment sensitivities are equal at arms of 6.6–16 mm, well below
 the 72 mm arm implied by the 18 N·m / 250 N rating pair. A force applied beyond

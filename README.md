@@ -2,15 +2,17 @@
 
 A 75 mm class six-axis force/torque sensor frame was designed in SolidCraft, analysed in FieldCraft, and evaluated as a 36-gauge load cell. The six unit-load sensitivity cases were used to build a 36 × 6 calibration matrix, which was then inverted to recover an unknown combined wrench from the gauge strains alone. The inverse reconstruction is exact to machine precision in the linear static model.
 
+**Physical build:** the 45#/C45 steel design, procurement BOM, gauge bonding, bridge/electronics, and noise-budget notes are in [`BUILD_NOTES.md`](BUILD_NOTES.md).
+
 | Item | Value |
 |---|---|
 | Design | 75 mm diameter sensor frame, 3 spokes + 3 lateral beams |
-| Material | Al6061-T6, E = 68.95 GPa, ν = 0.33 |
+| Material | C45 (45#) steel, E = 210 GPa, ν = 0.30 |
 | Instrumentation | 36 strain-gauge locations |
 | CAE | FieldCraft 0.10.1, linear static, 7 steps |
 | Mesh | 15,799 nodes, 59,232 tet4 elements |
 | Calibration | 36 × 6 axial-strain sensitivity matrix |
-| Documentation date | 2026-12-10 |
+| Documentation date | 2026-12-11 |
 
 ## 1. Executive summary
 
@@ -20,8 +22,8 @@ Key results:
 
 - The 36 × 6 sensitivity matrix has full rank 6 and is well conditioned (column-norm condition number 1.48; rating-scaled 11.4).
 - The six load modes produce distinct, nearly orthogonal strain patterns across the 36 gauges.
-- At a reference rating pair of 250 N / 18 N·m, the moment channels produce about 5.8× the strain of the force channels, with the moment/force balance crossing over at equivalent moment arms of 6.6–16 mm.
-- A combined-load `Validation` step was inverted from its 36 axial strains. The recovered wrench reproduces the entire measured strain field with an RMS residual of 5.1 × 10⁻¹⁴ µε — machine precision.
+- At a reference rating pair of 250 N / 18 N·m, the moment channels produce about 5.7× the strain of the force channels, with the moment/force balance crossing over at equivalent moment arms of 6.6–16 mm.
+- A combined-load `Validation` step was inverted from its 36 axial strains. The recovered wrench reproduces the entire measured strain field with an RMS residual of 1.03 × 10⁻¹⁴ µε — machine precision.
 - The recovered validation wrench is:
 
 | Fx | Fy | Fz | Mx | My | Mz |
@@ -66,9 +68,12 @@ The four gauges in a spoke group form two opposite-face pairs: `A1/A2` and `B1/B
 
 | Item | Value |
 |---|---|
-| Material | Al6061-T6 |
-| Young's modulus | 68,947.57 MPa (68.95 GPa) |
-| Poisson's ratio | 0.33 |
+| Material | C45 (45#) steel, quenched and tempered |
+| Young's modulus | 210,000 MPa (210 GPa) |
+| Poisson's ratio | 0.30 |
+| Yield strength | 490 MPa (0.2 % proof) |
+| CTE | 12 × 10⁻⁶ /K |
+| Density | 7.85 g/cm³ |
 | Elements | 59,232 tet4 |
 | Nodes | 15,799 |
 | Units | mm-t-s-N-MPa |
@@ -103,8 +108,8 @@ The extraction connects to the FieldCraft control port (newline-delimited JSON-R
 | Unique nodes per step | 36 |
 | Maximum snap distance | 0.827 mm |
 | Stress component order | `xx, yy, zz, xy, xz, yz` |
-| Principal-stress cross-check | 1.3 × 10⁻¹⁶ MPa maximum error |
-| von Mises cross-check | 5.6 × 10⁻¹⁷ MPa maximum error |
+| Principal-stress cross-check | 1.8 × 10⁻¹⁶ MPa maximum error |
+| von Mises cross-check | 2.8 × 10⁻¹⁷ MPa maximum error |
 | Step solve/probe failures | none |
 
 The six stress components returned by `solve.probe` are interpreted in the order `xx, yy, zz, xy, xz, yz`. This order was verified independently by matching the eigenvalues of the stress tensor to the probe's reported principal stresses for every gauge and step, and by a raw VTU export of a reference node.
@@ -123,7 +128,7 @@ The calibration matrix **S** has one row per gauge and one column per unit load,
 
 | View | Condition number | Comment |
 |---|---:|---|
-| Raw mixed-unit matrix | 22.4 | Forces in µε/N, moments in µε/(N·mm) |
+| Raw mixed-unit matrix | 22.5 | Forces in µε/N, moments in µε/(N·mm) |
 | Rated-load scaled (250 N / 18 N·m) | 11.4 | Columns normalized to the reference envelope |
 | Column-norm scaled | **1.48** | Used for the inversion; nearly orthogonal modes |
 
@@ -133,16 +138,16 @@ Peak sensitivity per load case, with sign:
 
 | Load case | Unit | Peak sensitivity | Gauge |
 |---|---|---:|---|
-| Fx | µε/N | +0.567 | Spoke3A1 |
-| Fy | µε/N | −0.678 | Spoke2B2 |
-| Fz | µε/N | −1.079 | Lateral3RightB2 |
-| Mx | µε/(N·mm) | −0.0675 | Lateral1LeftA2 |
-| My | µε/(N·mm) | −0.0711 | Lateral3RightB2 |
-| Mz | µε/(N·mm) | +0.0865 | Spoke3A2 |
+| Fx | µε/N | +0.1870 | Spoke3A1 |
+| Fy | µε/N | −0.2225 | Spoke2B2 |
+| Fz | µε/N | −0.3620 | Lateral3RightB2 |
+| Mx | µε/(N·mm) | −0.02237 | Lateral1LeftA2 |
+| My | µε/(N·mm) | −0.02374 | Lateral3RightB2 |
+| Mz | µε/(N·mm) | +0.02857 | Spoke3A2 |
 
 Within each load type the response is well balanced: the three forces are within 1.9× of one another and the three moments within 1.3×, consistent with the three-fold symmetry of the frame. Across load types the raw numbers must not be compared 1:1 because the units differ.
 
-The 18 opposite-face pairs also expose the decomposition of the response. For example, under Fz at unit load the `Spoke2A` pair has a membrane component of −0.187 µε and a bending component of +0.278 µε; at the 250 N rating these scale to −47 µε and +69 µε, so the pair arithmetic separates axial and bending behaviour directly.
+The 18 opposite-face pairs also expose the decomposition of the response. For example, under Fz at unit load the `Spoke2A` pair has a membrane component of −0.0609 µε and a bending component of +0.0909 µε; at the 250 N rating these scale to −15.2 µε and +22.7 µε, so the pair arithmetic separates axial and bending behaviour directly.
 
 ## 6. Rated-load comparison
 
@@ -150,14 +155,14 @@ Force and moment sensitivities have different units, so the meaningful compariso
 
 | Channel | Rated load | Peak axial strain | Gauge |
 |---|---:|---:|---|
-| Fx | 250 N | 141.9 µε | Spoke3A1 |
-| Fy | 250 N | −169.5 µε | Spoke2B2 |
-| Fz | 250 N | −269.9 µε | Lateral3RightB2 |
-| Mx | 18 N·m | −1,214.3 µε | Lateral1LeftA2 |
-| My | 18 N·m | −1,279.1 µε | Lateral3RightB2 |
-| Mz | 18 N·m | +1,557.1 µε | Spoke3A2 |
+| Fx | 250 N | 46.7 µε | Spoke3A1 |
+| Fy | 250 N | −55.6 µε | Spoke2B2 |
+| Fz | 250 N | −90.5 µε | Lateral3RightB2 |
+| Mx | 18 N·m | −402.6 µε | Lateral1LeftA2 |
+| My | 18 N·m | −427.3 µε | Lateral3RightB2 |
+| Mz | 18 N·m | +514.3 µε | Spoke3A2 |
 
-The moment channels produce about **5.8×** the strain of the force channels at their rated loads. This is not a small correction: at the rated envelope the moment gauges operate at 1,200–1,560 µε while the force gauges operate at only 140–270 µε.
+The moment channels produce about **5.7×** the strain of the force channels at their rated loads. This is not a small correction: at the rated envelope the moment gauges operate at 400–520 µε while the force gauges operate at only 47–90 µε.
 
 The balance can also be expressed as an equivalent moment arm — the arm at which the peak force and moment sensitivities produce equal strain:
 
@@ -170,7 +175,7 @@ The balance can also be expressed as an equivalent moment arm — the arm at whi
 | Fz vs Mx | 16.0 mm |
 | Fz vs My | 15.2 mm |
 
-The rating pair 18 N·m / 250 N implies a 72 mm arm. Because the sensor's own crossover is at 6.6–16 mm, a load applied at the rated arm produces much more moment strain than direct force strain. Equivalently, if both channels were rated to a comparable 1,000 µε peak strain, the balanced ratings would be about 1.8 kN and 11.6 N·m, not 250 N and 18 N·m. The present design is therefore force-overbuilt and moment-heavy relative to the 250 N / 18 N·m reference envelope.
+The rating pair 18 N·m / 250 N implies a 72 mm arm. Because the sensor's own crossover is at 6.6–16 mm, a load applied at the rated arm produces much more moment strain than direct force strain. Equivalently, if both channels were rated to a comparable 1,000 µε peak strain, the balanced ratings would be about 5.3 kN and 35 N·m, not 250 N and 18 N·m. The present design is therefore force-overbuilt and moment-heavy relative to the 250 N / 18 N·m reference envelope.
 
 This is a design observation, not an inversion error. It means force resolution will be coarser than moment resolution unless the bridge/calibration design compensates for it.
 
@@ -188,23 +193,23 @@ For independent per-gauge noise of 1 µε, the propagated 1σ load uncertainty i
 
 | Channel | 1σ uncertainty | % of 250 N / 18 N·m |
 |---|---:|---:|
-| Fx | 0.78 N | 0.31 % |
-| Fy | 0.61 N | 0.24 % |
-| Fz | 0.40 N | 0.16 % |
-| Mx | 7.9 N·mm (0.0079 N·m) | 0.044 % |
-| My | 8.5 N·mm (0.0085 N·m) | 0.047 % |
-| Mz | 5.2 N·mm (0.0052 N·m) | 0.029 % |
+| Fx | 2.38 N | 0.95 % |
+| Fy | 1.87 N | 0.75 % |
+| Fz | 1.22 N | 0.49 % |
+| Mx | 23.8 N·mm (0.0238 N·m) | 0.13 % |
+| My | 25.7 N·mm (0.0257 N·m) | 0.14 % |
+| Mz | 15.7 N·mm (0.0157 N·m) | 0.087 % |
 
 The estimator was checked in two ways before applying it to the validation data:
 
-- Re-inverting each reference unit-load strain vector recovered its own unit vector with a maximum error of 3.1 × 10⁻¹⁵.
+- Re-inverting each reference unit-load strain vector recovered its own unit vector with a maximum error of 1.5 × 10⁻¹⁵.
 - A synthetic six-component wrench (100, −50, 80 N; 3,000, −2,000, 1,000 N·mm) was forward-projected through **S** and recovered with a maximum error of 4.5 × 10⁻¹³.
 
 The validation step's load metadata was redacted from the report and was not read by the inversion. The estimate uses only the 36 axial strains and the six calibration columns.
 
 ## 8. Validation result
 
-The combined-load `Validation` step was solved and probed at all 36 gauges. The measured axial strain range is −3.575 to +2.946 µε. Inverting the strain vector gives:
+The combined-load `Validation` step was solved and probed at all 36 gauges. The measured axial strain range is −1.173 to +0.972 µε. Inverting the strain vector gives:
 
 | Channel | Estimate | In N·m | % of reference rating |
 |---|---:|---:|---:|
@@ -222,16 +227,16 @@ The reconstruction diagnostics are:
 | Gauges used | 36 |
 | Reference steps | 6 |
 | Condition number (column-norm scaled) | 1.48 |
-| Residual RMS | 5.1 × 10⁻¹⁴ µε |
-| Residual maximum | 1.5 × 10⁻¹³ µε |
-| Relative L2 residual | 3.5 × 10⁻¹⁴ |
-| Reference unit-load self-test | 3.1 × 10⁻¹⁵ |
-| Synthetic 6-DOF self-test | 4.5 × 10⁻¹³ |
-| Measured strain range | −3.575 … +2.946 µε |
+| Residual RMS | 1.03 × 10⁻¹⁴ µε |
+| Residual maximum | 4.09 × 10⁻¹⁴ µε |
+| Relative L2 residual | 2.16 × 10⁻¹⁴ |
+| Reference unit-load self-test | 1.51 × 10⁻¹⁵ |
+| Synthetic 6-DOF self-test | 4.55 × 10⁻¹³ |
+| Measured strain range | −1.173 … +0.972 µε |
 
 The residual is at floating-point round-off. This proves that the validation strain field is exactly a linear combination of the six unit-load fields in the model, and that the estimate above is the unique least-squares wrench consistent with the 36 gauge readings. The validation input values were not used to obtain the estimate; the strain reconstruction is the verification.
 
-**Noise interpretation.** The simulation is noise-free, so the recovery is exact. With 1 µε per-gauge noise, the force estimates would be roughly 2σ (Fz), 3σ (Fx), and 8σ (Fy), but the recovered moments (1.4–1.7 N·mm) are below the 1σ moment noise floor (5–8.5 N·mm) at that noise level. In hardware, this particular small-moment validation case would require sub-µε gauge noise to resolve; larger moments relative to the rating would be measured comfortably.
+**Noise interpretation.** The simulation is noise-free, so the recovery is exact. With 1 µε per-gauge noise, the force estimates are about 1.0σ (Fx), 2.6σ (Fy), and 0.7σ (Fz); the recovered moments (1.4–1.7 N·mm) are far below the 1σ moment noise floor (16–26 N·mm). In hardware, this particular small validation case would require sub-µε gauge noise to resolve; larger loads, such as 50 N / 2 N·m, produce tens of microstrain and are measured comfortably.
 
 ## 9. Discussion and limitations
 
@@ -242,7 +247,7 @@ The virtual study establishes observability and inversion quality, but a physica
 3. **Zero and temperature.** The model has no thermal step. Differential pairs and full bridges can reject common-mode temperature and membrane strain, but thermal zero and sensitivity drift must be measured and compensated.
 4. **Mesh and load introduction.** The mesh is linear tet4, which is stiff in bending; a mesh-convergence check on the sensitivities is needed. The unit loads are applied through the `MotionInput` coupling; verify that the gauge response is governed by the resultant wrench rather than the local load distribution.
 5. **Gauge selection.** The 36-gauge set is generous. A practical sensor will use fewer channels (6–18). Selection must be conditioning-aware: for example, Fz and My both peak on `Lateral3RightB2`, so a naive six-gauge set using the peak gauge per channel is singular. A conditioning-aware subset selected from the same matrix achieves a condition number of 24.5, so a well-chosen reduced set remains usable.
-6. **Linearity and fatigue.** At 18 N·m the peak gauge strain is about 1,557 µε, corresponding to roughly 107 MPa in aluminium — below the yield strength of 6061-T6. The structure remains elastic, but bond creep, hysteresis, and gauge fatigue at 1,200–1,560 µε must be characterised.
+6. **Linearity and fatigue.** At 18 N·m the peak gauge strain is about 514 µε, corresponding to roughly 108 MPa in C45 — below the 490 MPa yield strength for a single moment. The all-six 250 N / 18 N·m vector is more demanding: the peak is 517 MPa, about 105 % of yield, so combined loads should be derated to roughly 100 N / 8 N·m for a safety factor of 2. Bond creep, hysteresis, and gauge fatigue at 400–520 µε must be characterised.
 7. **Dynamics.** The model is static. If the application involves dynamic loads, the frame's modal frequencies and damping must be checked.
 8. **Wrench, not contact point.** The inverse returns the six-component wrench at the sensor reference frame. It does not determine where a pure force is applied; that is a separate, underdetermined problem along the force direction.
 
@@ -262,7 +267,7 @@ Suggested acceptance targets for a first prototype: cross-talk below 1–2 % of 
 
 A 75 mm, 36-gauge six-axis sensor frame has been modelled and shown to be fully observable: the six unit-load modes are independent, the 36 × 6 sensitivity matrix is well conditioned, and a combined validation wrench was recovered from strain readings alone with a machine-precision strain reconstruction.
 
-The design is moment-heavy relative to a 250 N / 18 N·m reference envelope, with moment channels producing about 5.8× the strain of force channels at rated load. That is a design-balance observation to address in the gauge and bridge layout, not a limitation of the inversion.
+The design is moment-heavy relative to a 250 N / 18 N·m reference envelope, with moment channels producing about 5.7× the strain of force channels at rated load. That is a design-balance observation to address in the gauge and bridge layout, not a limitation of the inversion.
 
 The concept is viable for further development. The next critical step is the transition from the ideal FE calibration to a physical bridge definition and a per-unit empirical calibration.
 
@@ -287,6 +292,7 @@ python extract_strain.py --rated-force-n 250 --rated-moment-nm 18
 | `extract_strain.py` | Extraction, strain conversion, sensitivity, rated-load view, inverse |
 | `strain_results.json` | Full results and `summary.inverse_validation` |
 | `README.md` | Tool usage and JSON field reference |
+| `BUILD_NOTES.md` | BOM, machining, gauge bonding, electronics, steel working range, and noise-budget comparison |
 
 Key JSON locations:
 
